@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:transmiti2/app/app_scope.dart';
 import 'package:transmiti2/app/theme/app_colors.dart';
+import 'package:transmiti2/features/testing/application/recording_diagnostic_service.dart';
 import 'package:transmiti2/features/testing/application/test_controller.dart';
 import 'package:transmiti2/features/testing/domain/test_contract.dart';
+import 'package:transmiti2/features/testing/presentation/recording_diagnostic_section.dart';
 
 /// Pantalla de pruebas `/pruebas` (diseño base §4.F + Revisiones 1–3).
 ///
@@ -15,7 +17,8 @@ import 'package:transmiti2/features/testing/domain/test_contract.dart';
 /// «inferido», armar pausa P0/P1/P2 + reanudar con estado visible,
 /// estado de reconciliación y `recordingId` activo, reservas y
 /// conflictos (snapshot del registro), diagnósticos persistidos con
-/// veredicto, exportar informe y aviso de almacenamiento lleno con
+/// veredicto, diagnóstico de grabaciones de solo lectura (G5, bajo
+/// demanda), exportar informe y aviso de almacenamiento lleno con
 /// lista de sesiones y diálogos de confirmación de borrado.
 ///
 /// No toca `BroadcastScreen` ni ninguna pantalla de producción.
@@ -28,6 +31,7 @@ class TestScreen extends StatefulWidget {
 
 class _TestScreenState extends State<TestScreen> {
   TestController? _controller;
+  RecordingDiagnosticService? _diagnostic;
   bool _attached = false;
   bool _testMode = false;
 
@@ -36,6 +40,7 @@ class _TestScreenState extends State<TestScreen> {
     super.didChangeDependencies();
     final services = AppScope.of(context);
     _testMode = services.testMode;
+    _diagnostic = services.recordingDiagnostic;
     final TestController controller = services.testController;
     if (_controller != controller) {
       if (_attached) {
@@ -202,6 +207,10 @@ class _TestScreenState extends State<TestScreen> {
                       () => controller.refreshRegistrySnapshot(),
                     ),
                   ),
+                ),
+                _Section(
+                  title: 'Diagnóstico de grabaciones',
+                  child: RecordingDiagnosticSection(service: _diagnostic),
                 ),
                 _Section(
                   title: 'Eventos recientes',

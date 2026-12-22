@@ -6,6 +6,7 @@ import 'package:transmiti2/features/match/application/match_session.dart';
 import 'package:transmiti2/features/match/domain/soccer_match.dart';
 import 'package:transmiti2/features/streaming/application/streaming_controller.dart';
 import 'package:transmiti2/features/streaming/application/streaming_service.dart';
+import 'package:transmiti2/features/testing/application/recording_diagnostic_service.dart';
 import 'package:transmiti2/features/testing/application/test_controller.dart';
 
 import 'fake_streaming.dart';
@@ -22,6 +23,7 @@ AppServices createTestServices({
   StreamingService? streamingService,
   bool testMode = false,
   TestController? testing,
+  RecordingDiagnosticService? recordingDiagnostic,
 }) {
   final InMemoryTeamRepository teams = InMemoryTeamRepository();
   final InMemoryPlayerRepository players = InMemoryPlayerRepository();
@@ -51,6 +53,7 @@ AppServices createTestServices({
     ),
     testMode: testMode,
     testController: testing,
+    recordingDiagnostic: recordingDiagnostic,
   );
 }
 

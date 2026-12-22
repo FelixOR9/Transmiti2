@@ -18,6 +18,7 @@ import 'package:transmiti2/features/streaming/application/streaming_service.dart
 import 'package:transmiti2/features/streaming/data/recording_repository.dart';
 import 'package:transmiti2/features/streaming/data/stream_destination_repository.dart';
 import 'package:transmiti2/features/streaming/domain/stream_contract.dart';
+import 'package:transmiti2/features/testing/application/recording_diagnostic_service.dart';
 import 'package:transmiti2/features/testing/application/test_controller.dart';
 import 'package:transmiti2/features/testing/domain/test_contract.dart';
 
@@ -61,6 +62,7 @@ class AppServices {
     this.tapCooldown = const Duration(milliseconds: 700),
     this.testMode = false,
     TestController? testController,
+    this.recordingDiagnostic,
   }) : testController =
            testController ??
            TestController(
@@ -91,6 +93,13 @@ class AppServices {
   /// muestreador, pausas, almacenamiento). Inerte con
   /// `testMode == false`.
   final TestController testController;
+
+  /// Diagnóstico de grabaciones de solo lectura (encargo G5). Solo se
+  /// construye en compilaciones de pruebas (`testMode == true`),
+  /// reutilizando la instancia SQLite ya abierta (solo SELECT) y la ruta
+  /// canónica ya resuelta: no resuelve rutas de nuevo ni toca el motor.
+  /// `null` en producción.
+  final RecordingDiagnosticService? recordingDiagnostic;
 
   /// Cada cuánto se repinta el reloj en pantalla. El tiempo siempre se calcula
   /// con la hora real, así que esto solo afecta a la fluidez visual. Nulo
@@ -346,6 +355,15 @@ class AppServices {
       streaming: streaming,
       testMode: testMode,
       testController: testController,
+      // G5: solo en compilaciones de pruebas. Reutiliza la instancia
+      // SQLite existente (SELECT únicamente) y la ruta canónica ya
+      // resuelta; construirlo no lee disco ni materializa el motor.
+      recordingDiagnostic: testMode
+          ? RecordingDiagnosticService(
+              readRows: RecordingDiagnosticReader(db).readAll,
+              recordingsDirPath: recordingsDirPath,
+            )
+          : null,
     );
   }
 }
